@@ -1,6 +1,7 @@
 // Ticket #416 (Spec 7 im Review der Stufe 1), seit #437 nur noch v2: Die Vorlagen „GitHub Portolan“
 // und „GitHub Portolan, Produkt-Repo“ beschreiben nur den Ablauf v2. Den Schalter `ablauf` lesen sie nicht mehr.
-// Unter-Tickets und die neun Zustände gelten immer.
+// Unter-Tickets und die neun Zustände gelten immer. Seit #1250 verbietet das Produkt-Repo Ticket-Verweise
+// außerhalb von Commits, PR-Texten und Branch-Namen und verlangt WCAG 2.2 AA für neue und geänderte Web-Oberflächen.
 // Aufruf aus der Wurzel: node --test scripts/*.test.mjs
 
 import { describe, test } from "node:test";
@@ -49,6 +50,31 @@ describe("Vorlagen „GitHub Portolan“ nur mit Ablauf v2", () => {
     assert.match(pr, /auch an einem Ticket ohne Haupteintrag/);
     const review = bloecke(PRODUKT).find((b) => b.startsWith("6. **Review**"));
     assert.match(review, /Am Ticket ohne Haupteintrag setzt du „Review“, sobald sein Pull Request steht/);
+  });
+
+  // #1250: Ticket-Verweise gehören in Commits, PR-Texte und Branch-Namen, nicht in das, was im Repo bleibt.
+  test("beim Umsetzen keine Ticket-Verweise in Changelog, Code und Doku, außer in Commits, PR-Texten und Branch-Namen", () => {
+    const regel = bloecke(PRODUKT).find((b) => b.includes("**Keine Ticket-Verweise**"));
+    assert.ok(regel, "Regel **Keine Ticket-Verweise** fehlt");
+    for (const ort of ["Changelog", "Code-Kommentaren", "Tests", "Migrationen", "Workflows", "Konfiguration", "Doku samt ADRs"]) {
+      assert.ok(regel.includes(ort), `Ort fehlt: ${ort}`);
+    }
+    for (const form of ["`#123`", "`<anforderungs-repo>#<n>`", "Links auf `<anforderungs-repo>`"]) {
+      assert.ok(regel.includes(form), `Form fehlt: ${form}`);
+    }
+    assert.match(regel, /Commits, PR-Texten und Branch-Namen/);
+    assert.match(regel, /nennt er den Grund selbst/);
+    assert.match(regel, /Links auf Pull Requests dieses Repos/);
+  });
+
+  test("neue und geänderte Web-Oberflächen erfüllen WCAG 2.2 AA, ohne Nachrüstung, Mails und PDFs", () => {
+    const regel = bloecke(PRODUKT).find((b) => b.includes("**Barrierefreiheit**"));
+    assert.ok(regel, "Regel **Barrierefreiheit** fehlt");
+    assert.match(regel, /WCAG 2\.2 AA/);
+    assert.match(regel, /neue oder geänderte Web-Oberfläche/);
+    assert.match(regel, /Bestand/);
+    assert.match(regel, /Mails/);
+    assert.match(regel, /PDFs/);
   });
 
   test("das Produkt-Repo erkennt Unter-Tickets am übergeordneten Ticket", () => {
