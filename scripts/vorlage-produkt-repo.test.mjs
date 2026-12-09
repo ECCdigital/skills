@@ -63,7 +63,7 @@ describe("Vorlagen „GitHub Portolan“ nur mit Ablauf v2", () => {
       assert.ok(regel.includes(form), `Form fehlt: ${form}`);
     }
     assert.match(regel, /Commits, PR-Texten und Branch-Namen/);
-    assert.match(regel, /Grund/);
+    assert.match(regel, /nennt er den Grund selbst/);
     assert.match(regel, /Links auf Pull Requests dieses Repos/);
   });
 
